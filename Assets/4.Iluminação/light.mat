@@ -124,8 +124,8 @@ Material:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _GroundColor: {r: 0.12348701, g: 0.12935448, b: 0.7075472, a: 1}
-    - _SkyTint: {r: 0.11414205, g: 0.15535532, b: 0.5377358, a: 1}
+    - _GroundColor: {r: 0.3018868, g: 0.3018868, b: 0.3018868, a: 1}
+    - _SkyTint: {r: 0.32551622, g: 0.3259921, b: 0.3301887, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
