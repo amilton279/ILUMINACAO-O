@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
 
 public class CameraShots : MonoBehaviour
 {
@@ -9,20 +10,19 @@ public class CameraShots : MonoBehaviour
     public Camera closeCam;
     public Camera orthoCam;
 
-    // Câmara atualmente ativa
     Camera activeCam;
 
     [Header("Zoom Plano Médio")]
     public float zoomFOV = 25f;
     public float zoomSpeed = 5f;
-
     float mediumOriginalFOV;
+
+    [Header("Transição Suave")]
+    public float transitionSpeed = 2f;
 
     void Start()
     {
-        // Guarda o FOV original do plano médio
         mediumOriginalFOV = mediumCam.fieldOfView;
-
         ActivateCamera(mainCam);
     }
 
@@ -32,19 +32,19 @@ public class CameraShots : MonoBehaviour
         if (keyboard == null) return;
 
         if (keyboard.digit0Key.wasReleasedThisFrame)
-            ActivateCamera(mainCam);
+            SwitchCamera(mainCam);
 
         if (keyboard.digit1Key.wasReleasedThisFrame)
-            ActivateCamera(wideCam);
+            SwitchCamera(wideCam);
 
         if (keyboard.digit2Key.wasReleasedThisFrame)
-            ActivateCamera(mediumCam);
+            SwitchCamera(mediumCam);
 
         if (keyboard.digit3Key.wasReleasedThisFrame)
-            ActivateCamera(closeCam);
+            SwitchCamera(closeCam);
 
         if (keyboard.digit4Key.wasReleasedThisFrame)
-            ActivateCamera(orthoCam);
+            SwitchCamera(orthoCam);
 
         HandleZoom();
     }
@@ -61,9 +61,39 @@ public class CameraShots : MonoBehaviour
         activeCam = cam;
     }
 
+    void SwitchCamera(Camera newCam)
+    {
+        if (activeCam == newCam) return;
+
+        StopAllCoroutines();
+        StartCoroutine(SmoothTransition(activeCam, newCam));
+    }
+
+    IEnumerator SmoothTransition(Camera fromCam, Camera toCam)
+    {
+        toCam.enabled = true;
+
+        Vector3 startPos = fromCam.transform.position;
+        Quaternion startRot = fromCam.transform.rotation;
+
+        Vector3 targetPos = toCam.transform.position;
+        Quaternion targetRot = toCam.transform.rotation;
+
+        float t = 0f;
+
+        while (t < 1f)
+        {
+            t += Time.deltaTime * transitionSpeed;
+            toCam.transform.position = Vector3.Lerp(startPos, targetPos, t);
+            toCam.transform.rotation = Quaternion.Lerp(startRot, targetRot, t);
+            yield return null;
+        }
+
+        ActivateCamera(toCam);
+    }
+
     void HandleZoom()
     {
-        // Só permite zoom se a câmara ativa for a de plano médio
         if (activeCam != mediumCam) return;
 
         var keyboard = Keyboard.current;
