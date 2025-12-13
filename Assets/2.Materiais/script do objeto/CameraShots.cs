@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class CameraShots : MonoBehaviour
@@ -9,8 +9,20 @@ public class CameraShots : MonoBehaviour
     public Camera closeCam;
     public Camera orthoCam;
 
+    // Câmara atualmente ativa
+    Camera activeCam;
+
+    [Header("Zoom Plano Médio")]
+    public float zoomFOV = 25f;
+    public float zoomSpeed = 5f;
+
+    float mediumOriginalFOV;
+
     void Start()
     {
+        // Guarda o FOV original do plano médio
+        mediumOriginalFOV = mediumCam.fieldOfView;
+
         ActivateCamera(mainCam);
     }
 
@@ -33,6 +45,8 @@ public class CameraShots : MonoBehaviour
 
         if (keyboard.digit4Key.wasReleasedThisFrame)
             ActivateCamera(orthoCam);
+
+        HandleZoom();
     }
 
     void ActivateCamera(Camera cam)
@@ -44,5 +58,25 @@ public class CameraShots : MonoBehaviour
         orthoCam.enabled = false;
 
         cam.enabled = true;
+        activeCam = cam;
+    }
+
+    void HandleZoom()
+    {
+        // Só permite zoom se a câmara ativa for a de plano médio
+        if (activeCam != mediumCam) return;
+
+        var keyboard = Keyboard.current;
+        if (keyboard == null) return;
+
+        float targetFOV = keyboard.zKey.isPressed
+            ? zoomFOV
+            : mediumOriginalFOV;
+
+        mediumCam.fieldOfView = Mathf.Lerp(
+            mediumCam.fieldOfView,
+            targetFOV,
+            Time.deltaTime * zoomSpeed
+        );
     }
 }
