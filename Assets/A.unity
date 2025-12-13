@@ -3345,7 +3345,7 @@ MonoBehaviour:
   mainCam: {fileID: 1224472252}
   wideCam: {fileID: 174557325}
   mediumCam: {fileID: 1773256837}
-  closeUpCam: {fileID: 1839716891}
+  closeCam: {fileID: 1839716891}
   orthoCam: {fileID: 1171317195}
 --- !u!4 &1530331216
 Transform:
