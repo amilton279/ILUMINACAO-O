@@ -9,6 +9,7 @@ public class CameraShots : MonoBehaviour
     public Camera mediumCam;
     public Camera closeCam;
     public Camera orthoCam;
+    public Camera firstPersonCam;
 
     Camera activeCam;
 
@@ -19,6 +20,11 @@ public class CameraShots : MonoBehaviour
 
     [Header("Transição Suave")]
     public float transitionSpeed = 2f;
+
+    [Header("Primeira Pessoa")]
+    public float mouseSensitivity = 2f;
+    public float moveSpeed = 5f;
+    float xRotation = 0f;
 
     void Start()
     {
@@ -46,7 +52,17 @@ public class CameraShots : MonoBehaviour
         if (keyboard.digit4Key.wasReleasedThisFrame)
             SwitchCamera(orthoCam);
 
+        if (keyboard.digit5Key.wasReleasedThisFrame)
+            SwitchCamera(firstPersonCam);
+
         HandleZoom();
+        HandleFirstPerson();
+
+        if (activeCam != firstPersonCam)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
     }
 
     void ActivateCamera(Camera cam)
@@ -56,6 +72,7 @@ public class CameraShots : MonoBehaviour
         mediumCam.enabled = false;
         closeCam.enabled = false;
         orthoCam.enabled = false;
+        firstPersonCam.enabled = false;
 
         cam.enabled = true;
         activeCam = cam;
@@ -108,5 +125,34 @@ public class CameraShots : MonoBehaviour
             targetFOV,
             Time.deltaTime * zoomSpeed
         );
+    }
+
+    void HandleFirstPerson()
+    {
+        if (activeCam != firstPersonCam) return;
+
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        var mouse = Mouse.current;
+        var keyboard = Keyboard.current;
+        if (mouse == null || keyboard == null) return;
+
+        float mouseX = mouse.delta.x.ReadValue() * mouseSensitivity;
+        float mouseY = mouse.delta.y.ReadValue() * mouseSensitivity;
+
+        xRotation -= mouseY;
+        xRotation = Mathf.Clamp(xRotation, -80f, 80f);
+
+        firstPersonCam.transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
+        firstPersonCam.transform.parent.Rotate(Vector3.up * mouseX);
+
+        Vector3 move = Vector3.zero;
+        if (keyboard.wKey.isPressed) move += Vector3.forward;
+        if (keyboard.sKey.isPressed) move += Vector3.back;
+        if (keyboard.aKey.isPressed) move += Vector3.left;
+        if (keyboard.dKey.isPressed) move += Vector3.right;
+
+        firstPersonCam.transform.parent.Translate(move * moveSpeed * Time.deltaTime);
     }
 }
