@@ -10,6 +10,7 @@ public class CameraShots : MonoBehaviour
     public Camera closeCam;
     public Camera orthoCam;
     public Camera firstPersonCam;
+    public Camera dynamicCam;
 
     Camera activeCam;
 
@@ -25,6 +26,12 @@ public class CameraShots : MonoBehaviour
     public float mouseSensitivity = 2f;
     public float moveSpeed = 5f;
     float xRotation = 0f;
+
+    [Header("Câmara Dinâmica")]
+    public Transform[] pathPoints;
+    public float pathSpeed = 2f;
+    public float waitTimeAtPoint = 1.5f;
+    bool isDynamicActive = false;
 
     void Start()
     {
@@ -55,6 +62,9 @@ public class CameraShots : MonoBehaviour
         if (keyboard.digit5Key.wasReleasedThisFrame)
             SwitchCamera(firstPersonCam);
 
+        if (keyboard.digit6Key.wasReleasedThisFrame)
+            StartDynamicCamera();
+
         HandleZoom();
         HandleFirstPerson();
 
@@ -67,12 +77,15 @@ public class CameraShots : MonoBehaviour
 
     void ActivateCamera(Camera cam)
     {
+        isDynamicActive = false;
+
         mainCam.enabled = false;
         wideCam.enabled = false;
         mediumCam.enabled = false;
         closeCam.enabled = false;
         orthoCam.enabled = false;
         firstPersonCam.enabled = false;
+        dynamicCam.enabled = false;
 
         cam.enabled = true;
         activeCam = cam;
@@ -116,9 +129,7 @@ public class CameraShots : MonoBehaviour
         var keyboard = Keyboard.current;
         if (keyboard == null) return;
 
-        float targetFOV = keyboard.zKey.isPressed
-            ? zoomFOV
-            : mediumOriginalFOV;
+        float targetFOV = keyboard.zKey.isPressed ? zoomFOV : mediumOriginalFOV;
 
         mediumCam.fieldOfView = Mathf.Lerp(
             mediumCam.fieldOfView,
@@ -154,5 +165,44 @@ public class CameraShots : MonoBehaviour
         if (keyboard.dKey.isPressed) move += Vector3.right;
 
         firstPersonCam.transform.parent.Translate(move * moveSpeed * Time.deltaTime);
+    }
+
+    void StartDynamicCamera()
+    {
+        StopAllCoroutines();
+        ActivateCamera(dynamicCam);
+        isDynamicActive = true;
+        StartCoroutine(DynamicCameraPath());
+    }
+
+    IEnumerator DynamicCameraPath()
+    {
+        if (pathPoints.Length == 0) yield break;
+
+        int index = 0;
+
+        while (isDynamicActive)
+        {
+            Transform targetPoint = pathPoints[index];
+
+            Vector3 startPos = dynamicCam.transform.position;
+            Quaternion startRot = dynamicCam.transform.rotation;
+
+            Vector3 targetPos = targetPoint.position;
+            Quaternion targetRot = targetPoint.rotation;
+
+            float t = 0f;
+
+            while (t < 1f)
+            {
+                t += Time.deltaTime * pathSpeed;
+                dynamicCam.transform.position = Vector3.Lerp(startPos, targetPos, t);
+                dynamicCam.transform.rotation = Quaternion.Lerp(startRot, targetRot, t);
+                yield return null;
+            }
+
+            yield return new WaitForSeconds(waitTimeAtPoint);
+            index = (index + 1) % pathPoints.Length;
+        }
     }
 }
